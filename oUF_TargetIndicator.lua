@@ -15,8 +15,9 @@
 
 		-- Register with oUF
 		self.TargetIndicator = CreateFrame("Frame", nil, self)
-		self.TargetIndicator.PostUpdate = function(self, parent, isTarget)
+		self.TargetIndicator.PostUpdate = function(self, isTarget)
 			local element = self
+			local parent = element.__owner
 			element:Show()
 
 			if isTarget then
@@ -57,14 +58,13 @@ local function Update(self, event)
 	end
 
 	--[[ Callback: TargetIndicator:PostUpdate(isTarget)
-	Called after the element has been updated.
+	Called after the element has been updated. Same signature as Retail oUF's TargetIndicator.
 
 	* self      - the TargetIndicator element
-	* object    - the parent object
 	* isTarget	- indicates if the unit is targeted by the player (boolean)
 	--]]
 	if (element.PostUpdate) then
-		return element:PostUpdate(self, isTarget)
+		return element:PostUpdate(isTarget)
 	end
 end
 
@@ -79,18 +79,11 @@ local function Path(self, ...)
 end
 
 local function Enable(self)
-	local unit = self.unit
 	local element = self.TargetIndicator
 	if (element) then
 		element.__owner = self
-		element.UpdateColor = element.UpdateColor or UpdateColor
 
 		self:RegisterEvent("PLAYER_TARGET_CHANGED", Path, true)
-
-		-- if unit:match("^nameplate%d") then
-		-- 	self:RegisterEvent("NAME_PLATE_UNIT_ADDED", Path, true)
-		-- 	self:RegisterEvent("NAME_PLATE_UNIT_REMOVED", Path, true)
-		-- end
 
 		return true
 	end
@@ -102,11 +95,6 @@ local function Disable(self)
 		element:Hide()
 
 		self:UnregisterEvent("PLAYER_TARGET_CHANGED", Path)
-
-		-- if unit:match("^nameplate%d") then
-		-- 	self:UnregisterEvent("NAME_PLATE_UNIT_ADDED", Path)
-		-- 	self:UnregisterEvent("NAME_PLATE_UNIT_REMOVED", Path)
-		-- end
 	end
 end
 
